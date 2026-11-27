@@ -24,7 +24,7 @@
 - Runtime / Package Manager: **Bun**
 - Framework: **SolidStart 2** (`@solidjs/start`, Vite 네이티브, `nitro` 프리셋 `static`으로 순수 정적 export)
 - UI: Solid 1.x, Tailwind CSS 4
-- Design System: [`@tyange-labs/design-system`](https://git.tyange.com/tyange-labs/design-system) — 색상·타이포·간격 등 시맨틱 토큰(`--tl-*`)을 git 의존성으로 가져와 씀. 라이트/다크는 `dark-auto.css`로 OS 설정을 따름
+- Design System: [`@tyange-labs/design-system`](https://github.com/tyange-labs/design-system) — 색상·타이포·간격 등 시맨틱 토큰(`--tl-*`)을 git 의존성으로 가져와 씀. 라이트/다크는 `dark-auto.css`로 OS 설정을 따름
 - Markdown: **unified 파이프라인** (`remark-parse` + `remark-gfm` → `rehype-raw` + `rehype-sanitize` + `rehype-shiki`) — CMS에 저장된 마크다운 본문을 raw HTML 허용 + XSS 방지 상태로 렌더. 동적 `import()`로만 불러와 클라이언트 번들에 섞여 들어가지 않는다(자세한 이유는 `AGENTS.md`)
 - Icons: `simple-icons` (GitHub SVG 인라인)
 - Fonts: Pretendard subset (woff2) + Monaspace Neon, `font-display: swap`
@@ -58,36 +58,22 @@ bun run build
 
 ## 배포
 
-배포 워크플로는 `.forgejo/workflows/deploy.yml`에 있습니다(**Forgejo Actions** —
-`.github/workflows`가 아니다. GitHub Actions 마켓플레이스 액션도 `DEFAULT_ACTIONS_URL`
-기본값이 `data.forgejo.org`라 `uses:`를 전부 `https://github.com/...` 완전한 URL로
-써야 한다).
+`main` 푸시 시 **GitHub Actions**(`.github/workflows/deploy.yml`)가 빌드 후 Lightsail에
+SCP로 올립니다. 러너는 GitHub 호스팅 `ubuntu-latest`, environment는 `deploy on aws`.
 
-전제 조건:
-
-- git.tyange.com에 **Forgejo Actions runner**가 `self-hosted:host` 라벨로
-  구동 중이어야 함(Docker 없이 러너를 띄우는 서버에서 직접 실행 — 격리 없음).
-  `forgejo-runner daemon --url ... --uuid ... --token-url ... --label self-hosted:host`
-- 저장소 Settings → Units → Overview에서 **Actions 체크박스**가 켜져 있어야 함
-  (러너가 있어도 이게 꺼져 있으면 워크플로를 안 읽는다)
-- 러너 실행 환경에 `@tyange-labs/design-system`(git+ssh 의존성)을 내려받을 수
-  있는 SSH 키가 있어야 함 — 아래 `DESIGN_SYSTEM_DEPLOY_KEY` secret 참고
-
-필수 Forgejo Actions secrets (저장소 Settings → Actions → Secrets):
+secrets:
 
 - `HOST`
-- `USER_NAME`
-- `PRIVATE_SSH_KEY`
-- `DESIGN_SYSTEM_DEPLOY_KEY` — git.tyange.com의 design-system 저장소를 읽을 수
-  있는 SSH 개인키(읽기 전용 deploy key 권장)
+- `USERNAME`
+- `SSH_PRIVATE_KEY`
 
-필수 Forgejo Actions variables:
+variables:
 
-- `DEPLOY_PATH`
+- `DEPLOY_PATH` (필수)
+- `CMS_API_BASE_URL` (선택)
 
-선택 Forgejo Actions variable:
-
-- `CMS_API_BASE_URL`
+`@tyange-labs/design-system`은 GitHub 공개 저장소에서 받아 오므로 따로 키가 필요 없습니다.
+(2026-11) Forgejo(`git.tyange.com`)와 `.forgejo/workflows`는 없앴습니다.
 
 ## 주요 설계 결정
 

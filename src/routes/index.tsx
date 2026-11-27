@@ -21,8 +21,7 @@ function isVisibleProjectLink(label: string) {
 }
 
 // 프로젝트 링크는 전부 같은 pill 버튼으로 — 텍스트만이라 링크로 안 보인다는 피드백 반영.
-// 저장소가 GitHub → Forgejo(git.tyange.com)로 옮겨서 GitHub 로고도 걷어냄. 호스트 무관한
-// 외부 링크 화살표만 붙인다.
+// 저장소 호스트 로고 없이 외부 링크 화살표만 붙인다.
 function ProjectLinks(props: { project: RenderedPortfolioProject }) {
   const visibleLinks = () => props.project.links.filter((link) => isVisibleProjectLink(link.label));
   return (
